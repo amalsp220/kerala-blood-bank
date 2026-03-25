@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Donor Login{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <article class="panel auth-panel">
+    <p class="eyebrow">Donor Authentication</p>
+    <h1>Login with phone and date of birth</h1>
+    <p>Once signed in, you can update your availability, log donations, and monitor when you become eligible again.</p>
+
+    <form method="post" class="form-grid">
+      <label>
+        Phone Number
+        <input type="tel" name="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" required>
+      </label>
+      <label>
+        Date of Birth
+        <input type="date" name="date_of_birth" required>
+      </label>
+      <div class="form-actions">
+        <button class="button" type="submit">Login</button>
+      </div>
+    </form>
+  </article>
+</section>
+{% endblock %}

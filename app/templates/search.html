@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Find a Donor{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Find a Donor</p>
+  <h1>Search by blood group and location</h1>
+  <p>The platform automatically hides donors who recently donated or marked themselves unavailable.</p>
+</section>
+
+<section class="panel">
+  <form method="get" class="form-grid" data-location-form>
+    <label>
+      Blood Group
+      <select name="blood_group">
+        <option value="">Any blood group</option>
+        {% for group in blood_groups %}
+          <option value="{{ group }}" {% if filters.blood_group == group %}selected{% endif %}>{{ group }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      District
+      <select name="district" data-district-select data-selected="{{ filters.district }}"></select>
+    </label>
+
+    <label>
+      Taluk
+      <select name="taluk" data-taluk-select data-selected="{{ filters.taluk }}"></select>
+    </label>
+
+    <label>
+      Village
+      <select name="village" data-village-select data-selected="{{ filters.village }}"></select>
+    </label>
+
+    <div class="full-span form-actions">
+      <button class="button" type="submit">Search Eligible Donors</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Search Results</h2>
+      <p>{{ donors|length }} eligible donor(s) matched your filters.</p>
+    </div>
+  </div>
+
+  <div class="donor-grid">
+    {% for donor in donors %}
+      <article class="donor-card">
+        <div class="donor-card-top">
+          <h3>{{ donor['full_name'] }}</h3>
+          <span class="blood-pill">{{ donor['blood_group'] }}</span>
+        </div>
+        <p>{{ donor['village'] }}, {{ donor['taluk'] }}, {{ donor['district'] }}</p>
+        <p>Availability: {{ donor['availability_status']|title }}</p>
+        <p>Last donation: {{ donor['last_donation_date']|pretty_date }}</p>
+        <p>Contact: {% if current_donor %}{{ donor['phone'] }}{% else %}******{{ donor['phone'][-4:] }}{% endif %}</p>
+      </article>
+    {% else %}
+      <article class="empty-state">
+        <h3>No donors to display yet</h3>
+        <p>Try widening the area from village to taluk or district, or wait for more donors to register.</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

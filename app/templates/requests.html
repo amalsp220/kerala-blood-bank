@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Blood Request Board{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Emergency Blood Requests</p>
+  <h1>Post and monitor urgent needs</h1>
+  <p>Urgent requests are highlighted first and estimate how many nearby, eligible donors match the need.</p>
+</section>
+
+<section class="section-grid">
+  <article class="panel">
+    <h2>Submit a Blood Request</h2>
+    <form method="post" class="form-grid" data-location-form>
+      <label>
+        Requester Name
+        <input type="text" name="requester_name" value="{{ form_data.get('requester_name', '') }}" required>
+      </label>
+
+      <label>
+        Contact Number
+        <input type="tel" name="requester_phone" inputmode="numeric" maxlength="10" value="{{ form_data.get('requester_phone', '') }}" required>
+      </label>
+
+      <label>
+        Blood Group Needed
+        <select name="patient_blood_group" required>
+          <option value="">Choose blood group</option>
+          {% for group in blood_groups %}
+            <option value="{{ group }}" {% if form_data.get('patient_blood_group') == group %}selected{% endif %}>{{ group }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Units Needed
+        <input type="number" name="units_needed" min="1" value="{{ form_data.get('units_needed', '1') }}" required>
+      </label>
+
+      <label>
+        District
+        <select name="district" data-district-select data-selected="{{ form_data.get('district', '') }}" required></select>
+      </label>
+
+      <label>
+        Taluk
+        <select name="taluk" data-taluk-select data-selected="{{ form_data.get('taluk', '') }}" required></select>
+      </label>
+
+      <label>
+        Village
+        <select name="village" data-village-select data-selected="{{ form_data.get('village', '') }}" required></select>
+      </label>
+
+      <label>
+        Hospital Name
+        <input type="text" name="hospital_name" value="{{ form_data.get('hospital_name', '') }}" required>
+      </label>
+
+      <label>
+        Priority
+        <select name="priority">
+          <option value="normal" {% if form_data.get('priority') != 'urgent' %}selected{% endif %}>Normal</option>
+          <option value="urgent" {% if form_data.get('priority') == 'urgent' %}selected{% endif %}>Urgent</option>
+        </select>
+      </label>
+
+      <label class="full-span">
+        Notes
+        <textarea name="notes" rows="4" placeholder="Add urgency details, ward details, or timing information">{{ form_data.get('notes', '') }}</textarea>
+      </label>
+
+      <div class="full-span form-actions">
+        <button class="button" type="submit">Post Request</button>
+      </div>
+    </form>
+  </article>
+
+  <article class="panel accent-panel">
+    <h2>Board Rules</h2>
+    <ul class="clean-list">
+      <li>Only active requests are shown on the board</li>
+      <li>Urgent cases appear first for faster visibility</li>
+      <li>Location remains structured to district, taluk, and village</li>
+      <li>Recipients and donors coordinate directly once they connect</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Active Requests</h2>
+      <p>Community members and donors can use this board to respond quickly.</p>
+    </div>
+  </div>
+
+  <div class="request-grid">
+    {% for item in requests_list %}
+      <article class="request-card">
+        <div class="request-card-header">
+          <span class="badge badge-{{ item['priority'] }}">{{ item['priority']|title }}</span>
+          <span class="blood-pill">{{ item['patient_blood_group'] }}</span>
+        </div>
+        <h3>{{ item['hospital_name'] }}</h3>
+        <p>{{ item['units_needed'] }} unit(s) needed in {{ item['village'] }}, {{ item['taluk'] }}, {{ item['district'] }}</p>
+        <p>Requester: {{ item['requester_name'] }}</p>
+        <p>Contact: {% if current_donor %}{{ item['requester_phone'] }}{% else %}******{{ item['requester_phone'][-4:] }}{% endif %}</p>
+        <p>Potential donor reach: {{ item['alert_recipient_count'] }}</p>
+        {% if item['notes'] %}
+          <p>{{ item['notes'] }}</p>
+        {% endif %}
+        <small>Posted {{ item['created_at'][:10] | pretty_date }}</small>
+      </article>
+    {% else %}
+      <article class="empty-state">
+        <h3>No requests posted yet</h3>
+        <p>Use the form above to create the first community blood request.</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

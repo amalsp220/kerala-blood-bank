@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Kerala Blood Bank{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Kerala Blood Bank Web Platform</p>
+    <h1>Be Someone's Reason to Live</h1>
+    <p class="hero-text">
+      Connect verified blood donors and urgent recipients through a location-aware network built on Kerala's village, taluk, and district hierarchy.
+    </p>
+    <div class="hero-actions">
+      <a class="button" href="{{ url_for('register') }}">Donate Blood</a>
+      <a class="button button-secondary" href="{{ url_for('search') }}">Find a Donor</a>
+      <a class="button button-ghost" href="{{ url_for('requests_board') }}">Post Emergency Request</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="stat-grid">
+      <article class="stat-card">
+        <strong>{{ stats.total_donors }}</strong>
+        <span>Registered donors</span>
+      </article>
+      <article class="stat-card">
+        <strong>{{ stats.eligible_donors }}</strong>
+        <span>Currently eligible</span>
+      </article>
+      <article class="stat-card">
+        <strong>{{ stats.active_requests }}</strong>
+        <span>Active requests</span>
+      </article>
+      <article class="stat-card">
+        <strong>{{ stats.covered_districts }}</strong>
+        <span>Districts covered</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section-grid">
+  <article class="panel">
+    <h2>How It Works</h2>
+    <div class="feature-list">
+      <div>
+        <strong>1. Register securely</strong>
+        <p>Donors verify their phone number with OTP and provide blood group, location, and eligibility details.</p>
+      </div>
+      <div>
+        <strong>2. Match by location</strong>
+        <p>Recipients search donors using Kerala's district, taluk, and village structure for better accuracy.</p>
+      </div>
+      <div>
+        <strong>3. Prioritize emergencies</strong>
+        <p>Urgent requests surface first and estimate nearby donor reach for faster response coordination.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="panel accent-panel">
+    <h2>Trust and Safety</h2>
+    <ul class="clean-list">
+      <li>Phone-based verification before donor activation</li>
+      <li>Search excludes donors within the 90-day cooldown</li>
+      <li>Exact home addresses are never displayed</li>
+      <li>Manual availability controls for donors</li>
+      <li>Contact details are masked unless a donor is logged in</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow">Community Activity</p>
+      <h2>Active Blood Requests</h2>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('requests_board') }}">Open Request Board</a>
+  </div>
+
+  <div class="request-grid">
+    {% for item in recent_requests %}
+      <article class="request-card">
+        <span class="badge badge-{{ item['priority'] }}">{{ item['priority']|title }}</span>
+        <h3>{{ item['patient_blood_group'] }} needed at {{ item['hospital_name'] }}</h3>
+        <p>{{ item['village'] }}, {{ item['taluk'] }}, {{ item['district'] }}</p>
+        <p>{{ item['units_needed'] }} unit(s) requested</p>
+        <small>Posted {{ item['created_at'][:10] | pretty_date }}</small>
+      </article>
+    {% else %}
+      <article class="empty-state">
+        <h3>No active requests yet</h3>
+        <p>The board will show urgent and normal blood requirements here as soon as requests are posted.</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

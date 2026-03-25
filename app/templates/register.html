@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Donor Registration{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Donor Registration</p>
+  <h1>Join Kerala's verified donor network</h1>
+  <p>Register with your blood group, village, and eligibility details. The OTP step is implemented as a demo flow in this build.</p>
+</section>
+
+<section class="section-grid">
+  <article class="panel">
+    <h2>Eligibility Snapshot</h2>
+    <ul class="clean-list">
+      <li>Age between 18 and 65 years</li>
+      <li>Minimum weight of 50 kg</li>
+      <li>Phone number is used as the unique donor identity</li>
+      <li>Recent donations trigger a 90-day temporary hide from search</li>
+    </ul>
+  </article>
+  <article class="panel accent-panel">
+    <h2>Location Mapping</h2>
+    <p>Village, taluk, and district options are loaded from the Kerala digital village dataset so searches stay standardized across the state.</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Registration Form</h2>
+      <p>Complete the details below to receive a demo OTP and activate your profile.</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid" data-location-form>
+    <input type="hidden" name="step" value="details">
+
+    <label>
+      Full Name
+      <input type="text" name="full_name" value="{{ form_data.get('full_name', '') }}" required>
+    </label>
+
+    <label>
+      Blood Group
+      <select name="blood_group" required>
+        <option value="">Choose blood group</option>
+        {% for group in blood_groups %}
+          <option value="{{ group }}" {% if form_data.get('blood_group') == group %}selected{% endif %}>{{ group }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Phone Number
+      <input type="tel" name="phone" inputmode="numeric" maxlength="10" value="{{ form_data.get('phone', '') }}" placeholder="10-digit number" required>
+    </label>
+
+    <label>
+      Date of Birth
+      <input type="date" name="date_of_birth" value="{{ form_data.get('date_of_birth', '') }}" data-dob-input required>
+    </label>
+
+    <label>
+      Age
+      <input type="number" value="{{ form_data.get('age', '') }}" data-age-output readonly placeholder="Calculated automatically">
+    </label>
+
+    <label>
+      Weight (kg)
+      <input type="number" name="weight" min="50" value="{{ form_data.get('weight', '') }}" required>
+    </label>
+
+    <label>
+      District
+      <select name="district" data-district-select data-selected="{{ form_data.get('district', '') }}" required></select>
+    </label>
+
+    <label>
+      Taluk
+      <select name="taluk" data-taluk-select data-selected="{{ form_data.get('taluk', '') }}" required></select>
+    </label>
+
+    <label>
+      Village
+      <select name="village" data-village-select data-selected="{{ form_data.get('village', '') }}" required></select>
+    </label>
+
+    <label class="full-span">
+      Last Donation Date
+      <input type="date" name="last_donation_date" value="{{ form_data.get('last_donation_date', '') }}">
+    </label>
+
+    <div class="full-span form-actions">
+      <button class="button" type="submit">Send Demo OTP</button>
+    </div>
+  </form>
+</section>
+
+{% if has_pending_registration %}
+<section class="panel accent-panel">
+  <h2>Verify OTP</h2>
+  <p>Use the six-digit code displayed in the success message. For convenience in this demo build, the active OTP is <strong>{{ otp_hint }}</strong>.</p>
+  <form method="post" class="inline-form">
+    <input type="hidden" name="step" value="verify">
+    <input type="text" name="otp" maxlength="6" placeholder="Enter OTP" required>
+    <button class="button button-secondary" type="submit">Complete Registration</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

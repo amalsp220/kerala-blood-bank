@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <p class="eyebrow">Donor Dashboard</p>
+  <h1>{{ donor['full_name'] }}</h1>
+  <p>{{ donor['blood_group'] }} donor from {{ donor['village'] }}, {{ donor['taluk'] }}, {{ donor['district'] }}</p>
+</section>
+
+<section class="stat-grid">
+  <article class="stat-card">
+    <strong>{{ summary.donation_count }}</strong>
+    <span>Total donations tracked</span>
+  </article>
+  <article class="stat-card">
+    <strong>{{ summary.manual_status|title }}</strong>
+    <span>Manual availability</span>
+  </article>
+  <article class="stat-card">
+    <strong>{% if summary.next_eligible_date %}{{ summary.next_eligible_date|pretty_date }}{% else %}Now{% endif %}</strong>
+    <span>Next eligible date</span>
+  </article>
+  <article class="stat-card">
+    <strong>{% if summary.searchable %}Visible{% else %}Hidden{% endif %}</strong>
+    <span>Search status</span>
+  </article>
+</section>
+
+<section class="section-grid">
+  <article class="panel">
+    <h2>Availability Control</h2>
+    <p>
+      Manual status affects your visibility only when you are medically eligible.
+      {% if summary.is_in_cooldown %}
+        You are still in the 90-day cooldown window.
+      {% endif %}
+    </p>
+    <form method="post" action="{{ url_for('update_availability') }}" class="inline-form">
+      <select name="availability_status">
+        <option value="available" {% if donor['availability_status'] == 'available' %}selected{% endif %}>Available</option>
+        <option value="unavailable" {% if donor['availability_status'] == 'unavailable' %}selected{% endif %}>Temporarily Unavailable</option>
+      </select>
+      <button class="button button-secondary" type="submit">Save Status</button>
+    </form>
+  </article>
+
+  <article class="panel accent-panel">
+    <h2>Log Donation</h2>
+    <p>Use this after a successful donation so the platform can automatically hide your profile for the next {{ cooldown_days }} days.</p>
+    <form method="post" action="{{ url_for('mark_donated_today') }}">
+      <button class="button" type="submit">I Donated Today</button>
+    </form>
+  </article>
+</section>
+
+<section class="section-grid">
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Donation History</h2>
+        <p>Your past donations and registration imports appear here.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      {% for item in history %}
+        <article class="timeline-item">
+          <strong>{{ item['donation_date']|pretty_date }}</strong>
+          <p>{{ item['notes'] or 'Donation recorded' }}</p>
+        </article>
+      {% else %}
+        <article class="empty-state">
+          <h3>No donations tracked yet</h3>
+          <p>Once you record a donation, the 90-day cooldown and eligibility tracker will update automatically.</p>
+        </article>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Nearby Matching Requests</h2>
+        <p>Open requests matching your blood group in your district or taluk.</p>
+      </div>
+      <a class="button button-ghost" href="{{ url_for('requests_board') }}">View All</a>
+    </div>
+
+    <div class="request-grid">
+      {% for item in matching_requests %}
+        <article class="request-card">
+          <span class="badge badge-{{ item['priority'] }}">{{ item['priority']|title }}</span>
+          <h3>{{ item['hospital_name'] }}</h3>
+          <p>{{ item['units_needed'] }} unit(s) of {{ item['patient_blood_group'] }}</p>
+          <p>{{ item['village'] }}, {{ item['taluk'] }}, {{ item['district'] }}</p>
+          <p>Contact: {{ item['requester_phone'] }}</p>
+        </article>
+      {% else %}
+        <article class="empty-state">
+          <h3>No local requests right now</h3>
+          <p>The dashboard will surface urgent requests here when they match your blood group and area.</p>
+        </article>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
